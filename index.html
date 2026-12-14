@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Working Summary 2026</title>
   <style>
     * { box-sizing: border-box; }
@@ -117,25 +120,33 @@
         const data = await r.json();
 
         if (!Array.isArray(data) || data.length === 0) {
-          document.getElementById("gridArea").innerHTML = "<div class='msg'>কোনো ডেটা নেই</div>";
+          document.getElementById("gridArea").innerHTML = "<div class='msg'>এই ট্যাবে কোনো ডেটা নেই</div>";
           return;
         }
 
+        // ডেটা যদি অবজেক্ট আকারে আসে তবে অ্যারেতে রূপান্তর
+        const matrix = data.map(row => Array.isArray(row) ? row : Object.values(row));
+
         let cols = 0;
-        for (let i = 0; i < data.length; i++) {
-          if (Array.isArray(data[i]) && data[i].length > cols) cols = data[i].length;
+        for (let i = 0; i < matrix.length; i++) {
+          if (matrix[i].length > cols) cols = matrix[i].length;
+        }
+
+        if (cols === 0) {
+          document.getElementById("gridArea").innerHTML = "<div class='msg'>ডেটা খালি আছে</div>";
+          return;
         }
 
         let tbl = "<table id='sheetTable'><thead><tr>";
-        const head = Array.isArray(data[0]) ? data[0] : [];
+        const head = matrix[0] || [];
         for (let c = 0; c < cols; c++) {
           const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
           tbl += "<th>" + esc(hVal) + "</th>";
         }
         tbl += "</tr></thead><tbody>";
 
-        for (let rIdx = 1; rIdx < data.length; rIdx++) {
-          const row = Array.isArray(data[rIdx]) ? data[rIdx] : [];
+        for (let rIdx = 1; rIdx < matrix.length; rIdx++) {
+          const row = matrix[rIdx] || [];
           tbl += "<tr>";
           for (let cIdx = 0; cIdx < cols; cIdx++) {
             const cell = row[cIdx];

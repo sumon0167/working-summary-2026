@@ -8,34 +8,33 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding-bottom: 35px; background: #f8f9fa; color: #222; overflow-x: hidden; }
-    
+
     .top-bar { background: #0d8a4f; color: #fff; padding: 12px 15px; font-size: 16px; font-weight: bold; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    
+
     .sheet-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 99; white-space: nowrap; -webkit-overflow-scrolling: touch; }
     .sheet-btn { padding: 7px 14px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
     .sheet-btn.active { background: #0d8a4f; color: #fff; }
-    
-    .search-wrap { padding: 10px 12px 4px; background: #fff; border-bottom: 1px solid #eee; }
+
+    .search-wrap { padding: 10px 12px 6px; background: #fff; border-bottom: 1px solid #eee; }
     .search-wrap input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; outline: none; }
     .search-wrap input:focus { border-color: #0d8a4f; box-shadow: 0 0 4px rgba(13,138,79,0.2); }
 
     .table-container { width: 100%; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 165px); -webkit-overflow-scrolling: touch; padding: 6px; }
     table { border-collapse: collapse; background: #fff; font-size: 13px; min-width: 800px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    
+
     th, td { border: 1px solid #dcdfe6; padding: 6px 10px; text-align: left; vertical-align: middle; white-space: nowrap; }
     tr:nth-child(even) { background-color: #fcfdfe; }
-    
+
     th { background-color: #eef1f6; color: #303133; font-weight: bold; position: sticky; top: 0; z-index: 10; font-size: 12px; border-bottom: 2px solid #b4bccc; }
-    
-    tr.highlight { background-color: #fff9db !important; border: 2px solid #f59f00; }
+
+    tr.highlight { background-color: #fff9db !important; }
     tr.hidden-row { display: none; }
-    
+
     .cell-editable { background-color: #ffffff; cursor: pointer; min-width: 90px; }
     .cell-editable:hover { background-color: #f2f7f4; outline: 1px solid #0d8a4f; }
     .cell-editable:focus { background-color: #fff; outline: 2px solid #0d8a4f; box-shadow: 0 0 3px rgba(13,138,79,0.3); }
-    
+
     .cell-locked { background-color: #f7f9fa; color: #777; cursor: not-allowed; }
-    .saving-indicator { font-size: 11px; color: #0d8a4f; font-weight: bold; margin-left: 8px; display: none; }
     .loading { text-align: center; padding: 30px; color: #666; font-size: 14px; }
 
     .corner-credit {
@@ -48,7 +47,7 @@
       pointer-events: none;
       z-index: 100;
       letter-spacing: 0.2px;
-      background: rgba(248, 249, 250, 0.8);
+      background: rgba(248, 249, 250, 0.85);
       padding: 2px 6px;
       border-radius: 4px;
     }
@@ -66,7 +65,7 @@
   </div>
 
   <div class="search-wrap">
-    <input type="text" id="searchBox" placeholder="আউটলেট বা আইসি নাম দিয়ে খুঁজুন..." oninput="filterTable()">
+    <input type="text" id="searchBox" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="filterTable()">
   </div>
 
   <div class="table-container">
@@ -81,6 +80,14 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpAsg70rNwRDP8Mg1XxtO1bRIFJSSE-kDAzSDLEb68RdSrtYbWP6DDXi82R6g-8VGPCw/exec";
     let activeSheet = "";
     let rawTableData = [];
+
+    function escapeHtml(str) {
+      return (str || "").toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     async function init() {
       try {
@@ -105,7 +112,7 @@
 
         loadSheet(sheets[0], tabsEl.firstChild);
       } catch (err) {
-        document.getElementById("sheetTabs").innerHTML = `<span style="color:red;">লোড সমস্যা: ${err.message}</span>`;
+        document.getElementById("sheetTabs").innerHTML = `<span style="color:red;">লোড সমস্যা: ${escapeHtml(err.message)}</span>`;
       }
     }
 
@@ -114,51 +121,72 @@
       document.querySelectorAll(".sheet-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
 
-      document.getElementById("tableWrapper").innerHTML = `<div class="loading">${sheetName} এর ডেটা লোড হচ্ছে...</div>`;
+      document.getElementById("tableWrapper").innerHTML = `<div class="loading">${escapeHtml(sheetName)} এর ডেটা লোড হচ্ছে...</div>`;
 
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`, { cache: "no-store" });
-        rawTableData = await res.json();
+        const data = await res.json();
+        rawTableData = Array.isArray(data) ? data : [];
         renderTable();
       } catch (err) {
-        document.getElementById("tableWrapper").innerHTML = `<div class="loading" style="color:red;">ডেটা লোড করা যায়নি: ${err.message}</div>`;
+        document.getElementById("tableWrapper").innerHTML = `<div class="loading" style="color:red;">ডেটা লোড করা যায়নি: ${escapeHtml(err.message)}</div>`;
       }
     }
 
     function renderTable() {
       const wrapper = document.getElementById("tableWrapper");
-      if (!rawTableData || !rawTableData.length) {
+      if (!Array.isArray(rawTableData) || !rawTableData.length) {
         wrapper.innerHTML = `<div class="loading">কোনো ডেটা পাওয়া যায়নি</div>`;
         return;
       }
 
+      let maxCols = 0;
+      for (let r = 0; r < rawTableData.length; r++) {
+        if (Array.isArray(rawTableData[r]) && rawTableData[r].length > maxCols) {
+          maxCols = rawTableData[r].length;
+        }
+      }
+
+      if (maxCols === 0) {
+        wrapper.innerHTML = `<div class="loading">শিটে কোনো কলাম পাওয়া যায়নি</div>`;
+        return;
+      }
+
       let html = `<table id="mainTable">`;
-      
-      // প্রথম সারিকে হেডার (th) হিসেবে ব্যবহার করা
-      const headerRow = rawTableData[0] || [];
+
+      // প্রথম সারিকে হেডার হিসেবে ব্যবহার
+      const headerRow = Array.isArray(rawTableData[0]) ? rawTableData[0] : [];
       html += `<thead><tr>`;
-      headerRow.forEach(cell => {
-        html += `<th>${cell.v || ""}</th>`;
-      });
+      for (let c = 0; c < maxCols; c++) {
+        const hCell = headerRow[c];
+        const hText = (hCell && typeof hCell === "object") ? (hCell.v || "") : (hCell || "");
+        html += `<th>${escapeHtml(hText)}</th>`;
+      }
       html += `</tr></thead><tbody>`;
 
       // বাকি সারিগুলো
       for (let r = 1; r < rawTableData.length; r++) {
-        html += `<tr id="tr-${r}">`;
-        for (let c = 0; c < rawTableData[r].length; c++) {
-          const cell = rawTableData[r][c];
-          if (cell.isFormula) {
-            html += `<td class="cell-locked" title="ফর্মুলা (লক)">${cell.v}</td>`;
+        const rowArr = Array.isArray(rawTableData[r]) ? rawTableData[r] : [];
+        html += `<tr>`;
+        for (let c = 0; c < maxCols; c++) {
+          const cell = rowArr[c];
+          const val = (cell && typeof cell === "object") ? (cell.v || "") : (cell || "");
+          const isFormula = (cell && typeof cell === "object") ? Boolean(cell.isFormula) : false;
+          const rowNum = (cell && typeof cell === "object" && cell.r) ? cell.r : (r + 1);
+          const colNum = (cell && typeof cell === "object" && cell.c) ? cell.c : (c + 1);
+
+          if (isFormula) {
+            html += `<td class="cell-locked" title="ফর্মুলা (লক)">${escapeHtml(val)}</td>`;
           } else {
-            html += `<td class="cell-editable" contenteditable="true" 
-                        data-row="${cell.r}" data-col="${cell.c}" 
-                        onblur="onCellBlur(this, '${cell.v}')"
-                        onkeydown="onCellKey(event, this)">${cell.v}</td>`;
+            html += `<td class="cell-editable" contenteditable="true"
+                        data-row="${rowNum}" data-col="${colNum}" data-orig="${escapeHtml(val)}"
+                        onblur="onCellBlur(this)"
+                        onkeydown="onCellKey(event, this)">${escapeHtml(val)}</td>`;
           }
         }
         html += `</tr>`;
       }
-      
+
       html += `</tbody></table>`;
       wrapper.innerHTML = html;
       document.getElementById("searchBox").value = "";
@@ -167,24 +195,22 @@
     function filterTable() {
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const rows = document.querySelectorAll("#mainTable tbody tr");
-      
+
       rows.forEach(tr => {
         if (!q) {
           tr.classList.remove("hidden-row", "highlight");
           return;
         }
-        
-        let found = false;
+
         const cells = tr.querySelectorAll("td");
-        // Outlet Name (কলাম ২ বা ১) এবং IC Name-এ খুঁজবে
-        for (let i = 0; i < Math.min(cells.length, 5); i++) {
-          if (cells[i].textContent.toLowerCase().includes(q)) {
-            found = true;
-            break;
-          }
-        }
-        
-        if (found) {
+        // সাধারণত কলাম ২ (ইনডেক্স ১)-এ Outlet Name থাকে; না থাকলে কলাম ১ বা ৩ চেক করবে
+        const outletCellText = (
+          (cells[1] ? cells[1].textContent : "") + " " +
+          (cells[0] ? cells[0].textContent : "") + " " +
+          (cells[2] ? cells[2].textContent : "")
+        ).toLowerCase();
+
+        if (outletCellText.includes(q)) {
           tr.classList.remove("hidden-row");
           tr.classList.add("highlight");
         } else {
@@ -201,8 +227,9 @@
       }
     }
 
-    async function onCellBlur(el, originalValue) {
+    async function onCellBlur(el) {
       const newValue = el.textContent.trim();
+      const originalValue = el.getAttribute("data-orig") || "";
       if (newValue === originalValue) return;
 
       const row = el.getAttribute("data-row");
@@ -213,7 +240,7 @@
       statusEl.textContent = "সেভ হচ্ছে...";
 
       try {
-        const res = await fetch(SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -225,8 +252,8 @@
           })
         });
 
+        el.setAttribute("data-orig", newValue);
         statusEl.textContent = "সেভ হয়েছে!";
-        el.setAttribute("onblur", `onCellBlur(this, '${newValue.replace(/'/g, "\\'")}')`);
         setTimeout(() => { statusEl.style.display = "none"; }, 1500);
       } catch (err) {
         statusEl.textContent = "ত্রুটি! আবার চেষ্টা করুন";

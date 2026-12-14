@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <title>Working Summary 2026</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 28px; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
 
-    .top-bar { background: #0d8a4f; color: #fff; padding: 11px 14px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+    .top-bar { background: #0d8a4f; color: #fff; padding: 11px 14px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 60; }
     .status-msg { font-size: 12px; font-weight: normal; display: none; }
 
-    .tabs { display: flex; overflow-x: auto; gap: 6px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 40px; z-index: 49; }
+    .tabs { display: flex; overflow-x: auto; gap: 6px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 40px; z-index: 59; }
     .tab-btn { border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: #0d8a4f; color: #fff; }
 
     .search-box { padding: 8px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; }
     .search-box input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
 
-    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 150px); padding: 6px; }
-    table { border-collapse: collapse; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
-    th, td { border: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; }
-    th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
+    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 150px); padding: 6px; -webkit-overflow-scrolling: touch; }
+    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
+    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; background: #fff; }
+    th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
+    tr:first-child th, tr:first-child td { border-top: 1px solid #d1d5db; }
+
+    th { background: #e5e7eb; font-weight: 700; }
     tr:nth-child(even) td { background: #fafafa; }
     tr.match td { background: #fef9c3 !important; }
     tr.hide { display: none; }
@@ -32,6 +32,10 @@
     td.edit-cell { background: #fff; cursor: text; min-width: 75px; }
     td.edit-cell:focus { outline: 2px solid #0d8a4f; background: #f0fdf4; }
     td.locked-cell { background: #f1f5f9; color: #64748b; }
+
+    .frozen-cell { position: sticky; z-index: 15; }
+    .frozen-top { position: sticky; z-index: 20; background: #eef2f6 !important; font-weight: 600; }
+    .frozen-corner { position: sticky; z-index: 25; background: #e2e8f0 !important; font-weight: 700; }
 
     .msg { padding: 25px; text-align: center; font-size: 14px; color: #555; }
 
@@ -45,7 +49,7 @@
       padding: 2px 6px;
       border-radius: 4px;
       pointer-events: none;
-      z-index: 60;
+      z-index: 70;
     }
   </style>
 </head>
@@ -73,6 +77,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyrdPlMxutlWUpurjE0Y6IFLYKiOtQA18t3Zkbujkl_GD6b0OV70BmbZpYJ2JdJ-Qnaog/exec";
     let currentSheet = "";
+    const tabCache = {};
 
     function esc(s) {
       return String(s == null ? "" : s)
@@ -103,71 +108,151 @@
         });
 
         openSheet(sheets[0], tabsDiv.firstChild);
+        // ব্যাকগ্রাউন্ডে বাকি ট্যাবগুলোও দ্রুত লোড করে রাখা
+        prefetchOtherSheets(sheets.slice(1));
       } catch (e) {
         document.getElementById("tabs").innerHTML = "<div class='msg' style='color:red;'>শিট লোড হয়নি: " + esc(e.message) + "</div>";
       }
     }
 
-    async function openSheet(name, btn) {
+    async function prefetchOtherSheets(otherSheets) {
+      for (const name of otherSheets) {
+        if (tabCache[name]) continue;
+        try {
+          const r = await fetch(API_URL + "?action=getData&sheet=" + encodeURIComponent(name) + "&_=" + Date.now(), { cache: "no-store" });
+          const data = await r.json();
+          if (Array.isArray(data)) {
+            tabCache[name] = data;
+          }
+        } catch (_) {}
+      }
+    }
+
+    async function openSheet(name, btn, forceRefresh = false) {
       currentSheet = name;
       document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
       if (btn) btn.classList.add("active");
       document.getElementById("outletSearch").value = "";
+
+      if (!forceRefresh && tabCache[name]) {
+        renderMatrix(tabCache[name]);
+        return;
+      }
+
       document.getElementById("gridArea").innerHTML = "<div class='msg'>" + esc(name) + " লোড হচ্ছে...</div>";
 
       try {
         const r = await fetch(API_URL + "?action=getData&sheet=" + encodeURIComponent(name) + "&_=" + Date.now(), { cache: "no-store" });
         const data = await r.json();
-
-        if (!Array.isArray(data) || data.length === 0) {
-          document.getElementById("gridArea").innerHTML = "<div class='msg'>এই ট্যাবে কোনো ডেটা নেই</div>";
-          return;
-        }
-
-        // ডেটা যদি অবজেক্ট আকারে আসে তবে অ্যারেতে রূপান্তর
-        const matrix = data.map(row => Array.isArray(row) ? row : Object.values(row));
-
-        let cols = 0;
-        for (let i = 0; i < matrix.length; i++) {
-          if (matrix[i].length > cols) cols = matrix[i].length;
-        }
-
-        if (cols === 0) {
-          document.getElementById("gridArea").innerHTML = "<div class='msg'>ডেটা খালি আছে</div>";
-          return;
-        }
-
-        let tbl = "<table id='sheetTable'><thead><tr>";
-        const head = matrix[0] || [];
-        for (let c = 0; c < cols; c++) {
-          const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
-          tbl += "<th>" + esc(hVal) + "</th>";
-        }
-        tbl += "</tr></thead><tbody>";
-
-        for (let rIdx = 1; rIdx < matrix.length; rIdx++) {
-          const row = matrix[rIdx] || [];
-          tbl += "<tr>";
-          for (let cIdx = 0; cIdx < cols; cIdx++) {
-            const cell = row[cIdx];
-            const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
-            const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
-            const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
-            const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
-
-            if (locked) {
-              tbl += "<td class='locked-cell'>" + esc(val) + "</td>";
-            } else {
-              tbl += "<td class='edit-cell' contenteditable='true' data-r='" + rowNum + "' data-c='" + colNum + "' data-old='" + esc(val) + "' onblur='saveCell(this)' onkeydown='if(event.key===\"Enter\"){event.preventDefault();this.blur();}'>" + esc(val) + "</td>";
-            }
-          }
-          tbl += "</tr>";
-        }
-
-        tbl += "</tbody></table>";
-        document.getElementById("gridArea").innerHTML = tbl;
+        tabCache[name] = Array.isArray(data) ? data : [];
+        renderMatrix(tabCache[name]);
       } catch (e) {
         document.getElementById("gridArea").innerHTML = "<div class='msg' style='color:red;'>ডেটা লোড হয়নি: " + esc(e.message) + "</div>";
+      }
+    }
+
+    function renderMatrix(data) {
+      if (!Array.isArray(data) || data.length === 0) {
+        document.getElementById("gridArea").innerHTML = "<div class='msg'>এই ট্যাবে কোনো ডেটা নেই</div>";
+        return;
+      }
+
+      const matrix = data.map(row => Array.isArray(row) ? row : Object.values(row));
+      let cols = 0;
+      for (let i = 0; i < matrix.length; i++) {
+        if (matrix[i].length > cols) cols = matrix[i].length;
+      }
+
+      if (cols === 0) {
+        document.getElementById("gridArea").innerHTML = "<div class='msg'>ডেটা খালি আছে</div>";
+        return;
+      }
+
+      let tbl = "<table id='sheetTable'><thead><tr>";
+      const head = matrix[0] || [];
+      for (let c = 0; c < cols; c++) {
+        const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
+        tbl += "<th>" + esc(hVal) + "</th>";
+      }
+      tbl += "</tr></thead><tbody>";
+
+      for (let rIdx = 1; rIdx < matrix.length; rIdx++) {
+        const row = matrix[rIdx] || [];
+        tbl += "<tr>";
+        for (let cIdx = 0; cIdx < cols; cIdx++) {
+          const cell = row[cIdx];
+          const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
+          const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
+          const rowNum = (cell && cell.r) ? cell.r : (rIdx + 1);
+          const colNum = (cell && cell.c) ? cell.c : (cIdx + 1);
+
+          if (locked) {
+            tbl += "<td class='locked-cell'>" + esc(val) + "</td>";
+          } else {
+            tbl += "<td class='edit-cell' contenteditable='true' data-r='" + rowNum + "' data-c='" + colNum + "' data-old='" + esc(val) + "' onblur='saveCell(this)' onkeydown='if(event.key===\"Enter\"){event.preventDefault();this.blur();}'>" + esc(val) + "</td>";
+          }
+        }
+        tbl += "</tr>";
+      }
+
+      tbl += "</tbody></table>";
+      document.getElementById("gridArea").innerHTML = tbl;
+      applyFreezeGrid();
+    }
+
+    function applyFreezeGrid() {
+      const table = document.getElementById("sheetTable");
+      if (!table) return;
+
+      const allRows = Array.from(table.querySelectorAll("tr"));
+      if (!allRows.length) return;
+
+      const freezeRowsCount = Math.min(3, allRows.length);
+      const freezeColsCount = 3;
+
+      const colWidths = [];
+      for (let c = 0; c < freezeColsCount; c++) {
+        let maxW = 0;
+        for (let r = 0; r < allRows.length; r++) {
+          const cell = allRows[r].children[c];
+          if (cell) {
+            maxW = Math.max(maxW, cell.getBoundingClientRect().width);
+          }
+        }
+        colWidths.push(maxW);
+      }
+
+      const rowHeights = [];
+      for (let r = 0; r < freezeRowsCount; r++) {
+        rowHeights.push(allRows[r].getBoundingClientRect().height);
+      }
+
+      for (let r = 0; r < allRows.length; r++) {
+        const isTopRow = r < freezeRowsCount;
+        let topOffset = 0;
+        for (let i = 0; i < r; i++) topOffset += (rowHeights[i] || 0);
+
+        let leftOffset = 0;
+        for (let c = 0; c < allRows[r].children.length; c++) {
+          const cell = allRows[r].children[c];
+          const isLeftCol = c < freezeColsCount;
+
+          if (isTopRow && isLeftCol) {
+            cell.classList.add("frozen-corner");
+            cell.style.top = topOffset + "px";
+            cell.style.left = leftOffset + "px";
+          } else if (isTopRow) {
+            cell.classList.add("frozen-top");
+            cell.style.top = topOffset + "px";
+          } else if (isLeftCol) {
+            cell.classList.add("frozen-cell");
+            cell.style.left = leftOffset + "px";
+          }
+
+          if (isLeftCol) {
+            leftOffset += (colWidths[c] || 0);
+          }
+        }
       }
     }
 
@@ -218,6 +303,7 @@
           })
         });
         td.setAttribute("data-old", newVal);
+        delete tabCache[currentSheet];
         st.textContent = "সেভ হয়েছে";
         setTimeout(() => { st.style.display = "none"; }, 1200);
       } catch (e) {

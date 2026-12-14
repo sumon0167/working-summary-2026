@@ -7,32 +7,36 @@
   <title>Working Summary 2026</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding-bottom: 30px; background: #f2f5f8; color: #222; }
-    .top-bar { background: #0d8a4f; color: #fff; padding: 12px 15px; font-size: 16px; font-weight: bold; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    .sheet-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 99; }
-    .sheet-btn { padding: 7px 14px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding-bottom: 35px; background: #f8f9fa; color: #222; overflow-x: hidden; }
+    
+    .top-bar { background: #0d8a4f; color: #fff; padding: 12px 15px; font-size: 16px; font-weight: bold; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    
+    .sheet-tabs { display: flex; overflow-x: auto; background: #fff; padding: 8px 10px; gap: 8px; border-bottom: 1px solid #ddd; position: sticky; top: 44px; z-index: 99; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+    .sheet-btn { padding: 7px 14px; border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
     .sheet-btn.active { background: #0d8a4f; color: #fff; }
-    .search-wrap { padding: 10px 12px 4px; display: flex; gap: 8px; }
-    .search-wrap input { flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
-    .add-btn { background: #0d8a4f; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    
+    .search-wrap { padding: 10px 12px 4px; background: #fff; border-bottom: 1px solid #eee; }
+    .search-wrap input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; outline: none; }
+    .search-wrap input:focus { border-color: #0d8a4f; box-shadow: 0 0 4px rgba(13,138,79,0.2); }
 
-    .card { background: #fff; margin: 8px 12px; padding: 12px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .card-main { flex: 1; min-width: 0; }
-    .outlet-title { font-size: 16px; font-weight: 700; color: #111; margin-bottom: 6px; }
-    .mini-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #3b4248; line-height: 1.45; }
-    .mini-item span.lbl { color: #666; font-weight: 600; }
-    .edit-btn { background: #1a73e8; color: #fff; border: none; padding: 8px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-    .loading { text-align: center; padding: 25px; color: #555; font-size: 14px; }
-
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; justify-content: center; align-items: center; padding: 15px; }
-    .modal-box { background: #fff; width: 100%; max-width: 390px; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 18px; }
-    .modal-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 14px; }
-    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .btn-cancel { padding: 8px 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; cursor: pointer; }
-    .btn-save { padding: 8px 16px; border: none; background: #0d8a4f; color: #fff; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    .table-container { width: 100%; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 165px); -webkit-overflow-scrolling: touch; padding: 6px; }
+    table { border-collapse: collapse; background: #fff; font-size: 13px; min-width: 800px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    
+    th, td { border: 1px solid #dcdfe6; padding: 6px 10px; text-align: left; vertical-align: middle; white-space: nowrap; }
+    tr:nth-child(even) { background-color: #fcfdfe; }
+    
+    th { background-color: #eef1f6; color: #303133; font-weight: bold; position: sticky; top: 0; z-index: 10; font-size: 12px; border-bottom: 2px solid #b4bccc; }
+    
+    tr.highlight { background-color: #fff9db !important; border: 2px solid #f59f00; }
+    tr.hidden-row { display: none; }
+    
+    .cell-editable { background-color: #ffffff; cursor: pointer; min-width: 90px; }
+    .cell-editable:hover { background-color: #f2f7f4; outline: 1px solid #0d8a4f; }
+    .cell-editable:focus { background-color: #fff; outline: 2px solid #0d8a4f; box-shadow: 0 0 3px rgba(13,138,79,0.3); }
+    
+    .cell-locked { background-color: #f7f9fa; color: #777; cursor: not-allowed; }
+    .saving-indicator { font-size: 11px; color: #0d8a4f; font-weight: bold; margin-left: 8px; display: none; }
+    .loading { text-align: center; padding: 30px; color: #666; font-size: 14px; }
 
     .corner-credit {
       position: fixed;
@@ -40,10 +44,13 @@
       bottom: 5px;
       font-size: 9.5px;
       color: #88929b;
-      opacity: 0.75;
+      opacity: 0.85;
       pointer-events: none;
-      z-index: 90;
+      z-index: 100;
       letter-spacing: 0.2px;
+      background: rgba(248, 249, 250, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
     }
   </style>
 </head>
@@ -51,53 +58,29 @@
 
   <div class="top-bar">
     <span>Working Summary 2026</span>
-    <span id="itemCount" style="font-size:12px; font-weight:normal;"></span>
+    <span id="saveStatus" style="font-size:11px; font-weight:normal; background:rgba(255,255,255,0.15); padding:3px 8px; border-radius:12px; display:none;">সেভ হচ্ছে...</span>
   </div>
 
   <div class="sheet-tabs" id="sheetTabs">
-    <span class="loading" style="padding:4px;">শিট লোড হচ্ছে...</span>
+    <div class="loading" style="padding:4px;">শিট লোড হচ্ছে...</div>
   </div>
 
   <div class="search-wrap">
-    <input type="text" id="searchBox" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="renderFiltered()">
-    <button class="add-btn" id="addBtn" style="display:none;" onclick="openAddModal()">+ Add</button>
+    <input type="text" id="searchBox" placeholder="আউটলেট বা আইসি নাম দিয়ে খুঁজুন..." oninput="filterTable()">
   </div>
 
-  <div id="dataList">
-    <div class="loading">ডেটা লোড হচ্ছে...</div>
+  <div class="table-container">
+    <div id="tableWrapper">
+      <div class="loading">ডেটা লোড হচ্ছে...</div>
+    </div>
   </div>
 
   <div class="corner-credit">created by: DS-IC-SUMON</div>
 
-  <div class="modal-bg" id="editModal">
-    <div class="modal-box">
-      <div class="modal-title" id="modalTitle">Edit</div>
-      <div id="dynamicFields"></div>
-      <div class="modal-btns">
-        <button class="btn-cancel" onclick="closeEditModal()">বাতিল</button>
-        <button class="btn-save" id="saveBtn" onclick="saveEdits()">সেভ করুন</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="addModal">
-    <div class="modal-box">
-      <div class="modal-title">নতুন আউটলেট যোগ করুন</div>
-      <div class="field"><label>Outlet Name</label><input type="text" id="add_outlet"></div>
-      <div class="field"><label>IC Name</label><input type="text" id="add_ic"></div>
-      <div class="field"><label>Remarks</label><input type="text" id="add_remarks"></div>
-      <div class="modal-btns">
-        <button class="btn-cancel" onclick="closeAddModal()">বাতিল</button>
-        <button class="btn-save" id="addSaveBtn" onclick="saveNewRow()">যোগ করুন</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpAsg70rNwRDP8Mg1XxtO1bRIFJSSE-kDAzSDLEb68RdSrtYbWP6DDXi82R6g-8VGPCw/exec";
     let activeSheet = "";
-    let allItems = [];
-    let currentEditableFields = [];
+    let rawTableData = [];
 
     async function init() {
       try {
@@ -108,7 +91,7 @@
 
         if (!Array.isArray(sheets) || !sheets.length) {
           tabsEl.innerHTML = "<span>কোনো শিট পাওয়া যায়নি</span>";
-          document.getElementById("dataList").innerHTML = "";
+          document.getElementById("tableWrapper").innerHTML = "";
           return;
         }
 
@@ -131,138 +114,124 @@
       document.querySelectorAll(".sheet-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
 
-      document.getElementById("addBtn").style.display = (sheetName === "Partial Inventory") ? "inline-block" : "none";
-      document.getElementById("dataList").innerHTML = `<div class="loading">${sheetName} লোড হচ্ছে...</div>`;
+      document.getElementById("tableWrapper").innerHTML = `<div class="loading">${sheetName} এর ডেটা লোড হচ্ছে...</div>`;
 
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getData&sheet=${encodeURIComponent(sheetName)}&_t=${Date.now()}`, { cache: "no-store" });
-        allItems = await res.json();
-        document.getElementById("itemCount").textContent = `${allItems.length}টি এন্ট্রি`;
-        renderFiltered();
+        rawTableData = await res.json();
+        renderTable();
       } catch (err) {
-        document.getElementById("dataList").innerHTML = `<div class="loading" style="color:red;">ডেটা লোড করা যায়নি: ${err.message}</div>`;
+        document.getElementById("tableWrapper").innerHTML = `<div class="loading" style="color:red;">ডেটা লোড করা যায়নি: ${err.message}</div>`;
       }
     }
 
-    function renderFiltered() {
-      const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const filtered = allItems.filter(it =>
-        it.outlet && it.outlet.toLowerCase().includes(q)
-      );
-
-      const container = document.getElementById("dataList");
-      if (!filtered.length) {
-        container.innerHTML = `<div class="loading">কোনো ডেটা পাওয়া যায়নি</div>`;
+    function renderTable() {
+      const wrapper = document.getElementById("tableWrapper");
+      if (!rawTableData || !rawTableData.length) {
+        wrapper.innerHTML = `<div class="loading">কোনো ডেটা পাওয়া যায়নি</div>`;
         return;
       }
 
-      container.innerHTML = "";
-      filtered.forEach(it => {
-        const hasEditable = Array.isArray(it.details) && it.details.some(d => d.editable);
-        const miniHtml = (it.details || []).map(d =>
-          `<div class="mini-item"><span class="lbl">${d.label}:</span> ${d.value || "-"}</div>`
-        ).join("");
+      let html = `<table id="mainTable">`;
+      
+      // প্রথম সারিকে হেডার (th) হিসেবে ব্যবহার করা
+      const headerRow = rawTableData[0] || [];
+      html += `<thead><tr>`;
+      headerRow.forEach(cell => {
+        html += `<th>${cell.v || ""}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
 
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-main">
-            <div class="outlet-title">${it.outlet}</div>
-            <div class="mini-grid">${miniHtml}</div>
-          </div>
-          ${hasEditable ? `<button class="edit-btn" onclick='openEditModal(${JSON.stringify(it).replace(/'/g, "&#39;")})'>Edit</button>` : ""}
-        `;
-        container.appendChild(card);
+      // বাকি সারিগুলো
+      for (let r = 1; r < rawTableData.length; r++) {
+        html += `<tr id="tr-${r}">`;
+        for (let c = 0; c < rawTableData[r].length; c++) {
+          const cell = rawTableData[r][c];
+          if (cell.isFormula) {
+            html += `<td class="cell-locked" title="ফর্মুলা (লক)">${cell.v}</td>`;
+          } else {
+            html += `<td class="cell-editable" contenteditable="true" 
+                        data-row="${cell.r}" data-col="${cell.c}" 
+                        onblur="onCellBlur(this, '${cell.v}')"
+                        onkeydown="onCellKey(event, this)">${cell.v}</td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+      
+      html += `</tbody></table>`;
+      wrapper.innerHTML = html;
+      document.getElementById("searchBox").value = "";
+    }
+
+    function filterTable() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const rows = document.querySelectorAll("#mainTable tbody tr");
+      
+      rows.forEach(tr => {
+        if (!q) {
+          tr.classList.remove("hidden-row", "highlight");
+          return;
+        }
+        
+        let found = false;
+        const cells = tr.querySelectorAll("td");
+        // Outlet Name (কলাম ২ বা ১) এবং IC Name-এ খুঁজবে
+        for (let i = 0; i < Math.min(cells.length, 5); i++) {
+          if (cells[i].textContent.toLowerCase().includes(q)) {
+            found = true;
+            break;
+          }
+        }
+        
+        if (found) {
+          tr.classList.remove("hidden-row");
+          tr.classList.add("highlight");
+        } else {
+          tr.classList.add("hidden-row");
+          tr.classList.remove("highlight");
+        }
       });
     }
 
-    function openEditModal(item) {
-      document.getElementById("modalTitle").textContent = `${item.outlet} (${activeSheet})`;
-      currentEditableFields = (item.details || []).filter(d => d.editable);
-      const wrap = document.getElementById("dynamicFields");
-      wrap.innerHTML = "";
-
-      currentEditableFields.forEach((f, idx) => {
-        const div = document.createElement("div");
-        div.className = "field";
-        div.innerHTML = `
-          <label>${f.label}</label>
-          <input type="text" id="ed_f_${idx}" value="${(f.value || "").replace(/"/g, "&quot;")}">
-        `;
-        wrap.appendChild(div);
-      });
-
-      document.getElementById("editModal").style.display = "flex";
-    }
-
-    function closeEditModal() {
-      document.getElementById("editModal").style.display = "none";
-    }
-
-    async function saveEdits() {
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "সেভ হচ্ছে...";
-
-      const updates = currentEditableFields.map((f, idx) => ({
-        row: f.row,
-        col: f.col,
-        value: document.getElementById(`ed_f_${idx}`).value
-      }));
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ sheet: activeSheet, updates: updates })
-        });
-      } catch (err) {
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "সেভ করুন";
-        closeEditModal();
-        setTimeout(() => loadSheet(activeSheet), 1000);
+    function onCellKey(e, el) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        el.blur();
       }
     }
 
-    function openAddModal() {
-      document.getElementById("add_outlet").value = "";
-      document.getElementById("add_ic").value = "";
-      document.getElementById("add_remarks").value = "";
-      document.getElementById("addModal").style.display = "flex";
-    }
+    async function onCellBlur(el, originalValue) {
+      const newValue = el.textContent.trim();
+      if (newValue === originalValue) return;
 
-    function closeAddModal() {
-      document.getElementById("addModal").style.display = "none";
-    }
+      const row = el.getAttribute("data-row");
+      const col = el.getAttribute("data-col");
+      const statusEl = document.getElementById("saveStatus");
 
-    async function saveNewRow() {
-      const outlet = document.getElementById("add_outlet").value.trim();
-      if (!outlet) return;
-      const btn = document.getElementById("addSaveBtn");
-      btn.disabled = true;
-      btn.textContent = "যোগ হচ্ছে...";
+      statusEl.style.display = "inline";
+      statusEl.textContent = "সেভ হচ্ছে...";
 
       try {
-        await fetch(SCRIPT_URL, {
+        const res = await fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "addRow",
             sheet: activeSheet,
-            outlet: outlet,
-            icName: document.getElementById("add_ic").value.trim(),
-            remarks: document.getElementById("add_remarks").value.trim()
+            row: row,
+            col: col,
+            value: newValue
           })
         });
+
+        statusEl.textContent = "সেভ হয়েছে!";
+        el.setAttribute("onblur", `onCellBlur(this, '${newValue.replace(/'/g, "\\'")}')`);
+        setTimeout(() => { statusEl.style.display = "none"; }, 1500);
       } catch (err) {
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "যোগ করুন";
-        closeAddModal();
-        setTimeout(() => loadSheet(activeSheet), 1000);
+        statusEl.textContent = "ত্রুটি! আবার চেষ্টা করুন";
+        el.textContent = originalValue;
+        setTimeout(() => { statusEl.style.display = "none"; }, 2500);
       }
     }
 

@@ -6,25 +6,32 @@
   <title>Working Summary 2026</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding-bottom: 28px; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+    body { margin: 0; padding-bottom: 30px; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
 
-    .top-bar { background: #0d8a4f; color: #fff; padding: 11px 14px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 60; }
+    .top-bar { background: #0d8a4f; color: #fff; padding: 11px 14px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+    .back-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 5px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: none; }
     .status-msg { font-size: 12px; font-weight: normal; display: none; }
 
-    .tabs { display: flex; overflow-x: auto; gap: 6px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 40px; z-index: 59; }
-    .tab-btn { border: 1px solid #0d8a4f; background: #fff; color: #0d8a4f; padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #0d8a4f; color: #fff; }
+    /* ভার্টিক্যাল শিট লিস্ট */
+    .vertical-sheets { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sheet-card { background: #fff; border: 1px solid #d1d5db; border-left: 4px solid #0d8a4f; border-radius: 8px; padding: 12px 14px; font-size: 14.5px; font-weight: 600; color: #1f2937; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .sheet-card:active { background: #ecfdf5; }
+    .arrow { color: #0d8a4f; font-weight: bold; font-size: 16px; }
 
-    .search-box { padding: 8px 10px; background: #fff; border-bottom: 1px solid #e5e7eb; }
-    .search-box input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+    /* নির্বাচিত শিটের ভেতরের ভিউ */
+    #sheetView { display: none; }
+    .sub-header { background: #fff; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
+    .active-sheet-title { font-size: 14px; font-weight: 700; color: #0d8a4f; white-space: nowrap; }
+    .search-box { flex: 1; }
+    .search-box input { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
 
-    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 150px); padding: 6px; -webkit-overflow-scrolling: touch; }
-    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
-    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; background: #fff; }
-    th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
-    tr:first-child th, tr:first-child td { border-top: 1px solid #d1d5db; }
+    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 115px); padding: 6px; -webkit-overflow-scrolling: touch; }
+    table { border-collapse: collapse; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; }
 
-    th { background: #e5e7eb; font-weight: 700; }
+    /* শুধুমাত্র উপরের ১টি রো (হেডার) লক */
+    th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
+
     tr:nth-child(even) td { background: #fafafa; }
     tr.match td { background: #fef9c3 !important; }
     tr.hide { display: none; }
@@ -32,10 +39,6 @@
     td.edit-cell { background: #fff; cursor: text; min-width: 75px; }
     td.edit-cell:focus { outline: 2px solid #0d8a4f; background: #f0fdf4; }
     td.locked-cell { background: #f1f5f9; color: #64748b; }
-
-    .frozen-cell { position: sticky; z-index: 15; }
-    .frozen-top { position: sticky; z-index: 20; background: #eef2f6 !important; font-weight: 600; }
-    .frozen-corner { position: sticky; z-index: 25; background: #e2e8f0 !important; font-weight: 700; }
 
     .msg { padding: 25px; text-align: center; font-size: 14px; color: #555; }
 
@@ -45,31 +48,40 @@
       bottom: 4px;
       font-size: 9.5px;
       color: #6b7280;
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.88);
       padding: 2px 6px;
       border-radius: 4px;
       pointer-events: none;
-      z-index: 70;
+      z-index: 60;
     }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
-    <span>Working Summary 2026</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="back-btn" id="backBtn" onclick="showSheetList()">← সব শিট</button>
+      <span id="topTitle">Working Summary 2026</span>
+    </div>
     <span class="status-msg" id="statusMsg">সেভ হচ্ছে...</span>
   </div>
 
-  <div class="tabs" id="tabs">
-    <div class="msg" style="padding:4px;">লোড হচ্ছে...</div>
+  <!-- ভার্টিক্যাল শিট তালিকা -->
+  <div id="sheetListView" class="vertical-sheets">
+    <div class="msg">শিট তালিকা লোড হচ্ছে...</div>
   </div>
 
-  <div class="search-box">
-    <input type="text" id="outletSearch" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="searchOutlet()">
-  </div>
-
-  <div class="grid-wrap">
-    <div id="gridArea"><div class="msg">ডেটা লোড হচ্ছে...</div></div>
+  <!-- সিলেক্ট করা শিটের ভেতরের পেজ -->
+  <div id="sheetView">
+    <div class="sub-header">
+      <span class="active-sheet-title" id="currentSheetLabel"></span>
+      <div class="search-box">
+        <input type="text" id="outletSearch" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="searchOutlet()">
+      </div>
+    </div>
+    <div class="grid-wrap">
+      <div id="gridArea"><div class="msg">ডেটা লোড হচ্ছে...</div></div>
+    </div>
   </div>
 
   <div class="credit">created by: DS-IC-SUMON</div>
@@ -91,32 +103,31 @@
       try {
         const r = await fetch(API_URL + "?action=getSheets&_=" + Date.now(), { cache: "no-store" });
         const sheets = await r.json();
-        const tabsDiv = document.getElementById("tabs");
-        tabsDiv.innerHTML = "";
+        const listDiv = document.getElementById("sheetListView");
+        listDiv.innerHTML = "";
 
         if (!Array.isArray(sheets) || sheets.length === 0) {
-          tabsDiv.innerHTML = "<div class='msg'>কোনো শিট পাওয়া যায়নি</div>";
+          listDiv.innerHTML = "<div class='msg'>কোনো শিট পাওয়া যায়নি</div>";
           return;
         }
 
-        sheets.forEach((name, i) => {
-          const b = document.createElement("button");
-          b.className = "tab-btn" + (i === 0 ? " active" : "");
-          b.textContent = name;
-          b.onclick = () => openSheet(name, b);
-          tabsDiv.appendChild(b);
+        sheets.forEach(name => {
+          const item = document.createElement("div");
+          item.className = "sheet-card";
+          item.innerHTML = "<span>" + esc(name) + "</span><span class='arrow'>›</span>";
+          item.onclick = () => enterSheet(name);
+          listDiv.appendChild(item);
         });
 
-        openSheet(sheets[0], tabsDiv.firstChild);
-        // ব্যাকগ্রাউন্ডে বাকি ট্যাবগুলোও দ্রুত লোড করে রাখা
-        prefetchOtherSheets(sheets.slice(1));
+        // ব্যাকগ্রাউন্ডে শিটগুলোর ডেটা আগে থেকে রেডি করে রাখা
+        prefetchSheets(sheets);
       } catch (e) {
-        document.getElementById("tabs").innerHTML = "<div class='msg' style='color:red;'>শিট লোড হয়নি: " + esc(e.message) + "</div>";
+        document.getElementById("sheetListView").innerHTML = "<div class='msg' style='color:red;'>শিট লোড হয়নি: " + esc(e.message) + "</div>";
       }
     }
 
-    async function prefetchOtherSheets(otherSheets) {
-      for (const name of otherSheets) {
+    async function prefetchSheets(sheets) {
+      for (const name of sheets) {
         if (tabCache[name]) continue;
         try {
           const r = await fetch(API_URL + "?action=getData&sheet=" + encodeURIComponent(name) + "&_=" + Date.now(), { cache: "no-store" });
@@ -128,13 +139,23 @@
       }
     }
 
-    async function openSheet(name, btn, forceRefresh = false) {
+    function showSheetList() {
+      document.getElementById("sheetView").style.display = "none";
+      document.getElementById("sheetListView").style.display = "flex";
+      document.getElementById("backBtn").style.display = "none";
+      document.getElementById("topTitle").textContent = "Working Summary 2026";
+    }
+
+    async function enterSheet(name) {
       currentSheet = name;
-      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+      document.getElementById("sheetListView").style.display = "none";
+      document.getElementById("sheetView").style.display = "block";
+      document.getElementById("backBtn").style.display = "inline-block";
+      document.getElementById("topTitle").textContent = name;
+      document.getElementById("currentSheetLabel").textContent = name;
       document.getElementById("outletSearch").value = "";
 
-      if (!forceRefresh && tabCache[name]) {
+      if (tabCache[name]) {
         renderMatrix(tabCache[name]);
         return;
       }
@@ -153,7 +174,7 @@
 
     function renderMatrix(data) {
       if (!Array.isArray(data) || data.length === 0) {
-        document.getElementById("gridArea").innerHTML = "<div class='msg'>এই ট্যাবে কোনো ডেটা নেই</div>";
+        document.getElementById("gridArea").innerHTML = "<div class='msg'>এই শিটে কোনো ডেটা নেই</div>";
         return;
       }
 
@@ -197,63 +218,6 @@
 
       tbl += "</tbody></table>";
       document.getElementById("gridArea").innerHTML = tbl;
-      applyFreezeGrid();
-    }
-
-    function applyFreezeGrid() {
-      const table = document.getElementById("sheetTable");
-      if (!table) return;
-
-      const allRows = Array.from(table.querySelectorAll("tr"));
-      if (!allRows.length) return;
-
-      const freezeRowsCount = Math.min(3, allRows.length);
-      const freezeColsCount = 3;
-
-      const colWidths = [];
-      for (let c = 0; c < freezeColsCount; c++) {
-        let maxW = 0;
-        for (let r = 0; r < allRows.length; r++) {
-          const cell = allRows[r].children[c];
-          if (cell) {
-            maxW = Math.max(maxW, cell.getBoundingClientRect().width);
-          }
-        }
-        colWidths.push(maxW);
-      }
-
-      const rowHeights = [];
-      for (let r = 0; r < freezeRowsCount; r++) {
-        rowHeights.push(allRows[r].getBoundingClientRect().height);
-      }
-
-      for (let r = 0; r < allRows.length; r++) {
-        const isTopRow = r < freezeRowsCount;
-        let topOffset = 0;
-        for (let i = 0; i < r; i++) topOffset += (rowHeights[i] || 0);
-
-        let leftOffset = 0;
-        for (let c = 0; c < allRows[r].children.length; c++) {
-          const cell = allRows[r].children[c];
-          const isLeftCol = c < freezeColsCount;
-
-          if (isTopRow && isLeftCol) {
-            cell.classList.add("frozen-corner");
-            cell.style.top = topOffset + "px";
-            cell.style.left = leftOffset + "px";
-          } else if (isTopRow) {
-            cell.classList.add("frozen-top");
-            cell.style.top = topOffset + "px";
-          } else if (isLeftCol) {
-            cell.classList.add("frozen-cell");
-            cell.style.left = leftOffset + "px";
-          }
-
-          if (isLeftCol) {
-            leftOffset += (colWidths[c] || 0);
-          }
-        }
-      }
     }
 
     function searchOutlet() {

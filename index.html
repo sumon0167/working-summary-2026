@@ -2,11 +2,20 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Working Summary 2026</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding-bottom: 32px; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+    html, body {
+      margin: 0;
+      padding-bottom: 32px;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
 
     .top-bar { background: #0d8a4f; color: #fff; padding: 11px 14px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
     .back-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 5px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: none; }
@@ -20,18 +29,73 @@
     .sub-header { background: #fff; padding: 8px 12px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
     .active-sheet-title { font-size: 13.5px; font-weight: 700; color: #0d8a4f; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
     .search-box { flex: 1; }
-    .search-box input { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 16px; /* অটো-জুম বন্ধ করতে 16px */
+    }
 
-    .grid-wrap { width: 100%; overflow: auto; max-height: calc(100vh - 115px); padding: 6px; -webkit-overflow-scrolling: touch; }
-    table { border-collapse: collapse; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
-    th, td { border: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; }
+    .grid-wrap {
+      width: 100%;
+      overflow: auto;
+      max-height: calc(100vh - 115px);
+      padding: 6px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; background: #fff; font-size: 12.5px; }
+    th, td { border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; padding: 6px 8px; white-space: nowrap; text-align: left; background: #fff; }
+    tr:first-child th { border-top: 1px solid #d1d5db; }
+    th:first-child, td:first-child { border-left: 1px solid #d1d5db; }
     th { background: #e5e7eb; font-weight: 700; position: sticky; top: 0; z-index: 10; }
     tr.match td { background: #fef9c3 !important; }
     tr.hide { display: none; }
 
     td.edit-cell { background: #fff; cursor: pointer; min-width: 75px; }
-    td.editing-now { outline: 2px solid #0d8a4f; background: #f0fdf4 !important; cursor: text; }
+    td.editing-now {
+      outline: 2px solid #0d8a4f;
+      background: #f0fdf4 !important;
+      cursor: text;
+      font-size: 16px; /* এডিট করার সময় মোবাইল অটো-জুম বন্ধ রাখতে */
+    }
     td.locked-cell { background: #f1f5f9; color: #64748b; }
+
+    /* Dec Visiting Plan: প্রথম ৩টি রো এবং প্রথম ২টি কলাম লক */
+    .visiting-plan-table thead tr:nth-child(1) th { position: sticky; top: 0; z-index: 25; background: #e5e7eb; }
+    .visiting-plan-table tbody tr:nth-child(1) td { position: sticky; top: 34px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+    .visiting-plan-table tbody tr:nth-child(2) td { position: sticky; top: 68px; z-index: 15; background: #f1f5f9; font-weight: 600; }
+
+    .visiting-plan-table th:nth-child(1),
+    .visiting-plan-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background: #f8fafc;
+      min-width: 90px;
+      max-width: 90px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .visiting-plan-table th:nth-child(2),
+    .visiting-plan-table td:nth-child(2) {
+      position: sticky;
+      left: 90px; /* ১ম কলামের প্রস্থের সমান */
+      z-index: 20;
+      background: #f8fafc;
+    }
+
+    /* কর্নার সেলগুলো সবার ওপরে থাকবে */
+    .visiting-plan-table thead tr:nth-child(1) th:nth-child(1),
+    .visiting-plan-table thead tr:nth-child(1) th:nth-child(2),
+    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(1),
+    .visiting-plan-table tbody tr:nth-child(1) td:nth-child(2),
+    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(1),
+    .visiting-plan-table tbody tr:nth-child(2) td:nth-child(2) {
+      z-index: 35;
+      background: #e2e8f0;
+    }
 
     .more-wrap { padding: 10px; text-align: center; }
     .more-btn { background: #0d8a4f; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -58,7 +122,7 @@
     <div class="sub-header">
       <span class="active-sheet-title" id="currentSheetLabel"></span>
       <div class="search-box">
-        <input type="text" id="outletSearch" placeholder="আউটলেটের নাম দিয়ে খুঁজুন..." oninput="searchOutlet()">
+        <input type="text" id="outletSearch" placeholder="আউটলেট বা IC Name দিয়ে খুঁজুন..." oninput="searchOutlet()">
       </div>
     </div>
     <div class="grid-wrap">
@@ -66,7 +130,7 @@
     </div>
   </div>
 
-  <div class="credit">created by: DS-IC-SUMON</div>
+  <div class="credit"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyrdPlMxutlWUpurjE0Y6IFLYKiOtQA18t3Zkbujkl_GD6b0OV70BmbZpYJ2JdJ-Qnaog/exec";
@@ -75,12 +139,44 @@
     let visibleLimit = 120;
     const tabCache = {};
 
+    // পিঞ্চ জুম সম্পূর্ণ ব্লক করার সেফগার্ড
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    document.addEventListener("gesturechange", function (e) { e.preventDefault(); });
+    document.addEventListener("gestureend", function (e) { e.preventDefault(); });
+
     function esc(s) {
       return String(s == null ? "" : s)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function getAllowedPosDates(baseDate = new Date()) {
+      const offsets = [-2, -1, 0, 1];
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      return offsets.map(d => {
+        const dt = new Date(baseDate);
+        dt.setDate(dt.getDate() + d);
+        const day = dt.getDate();
+        const dd = String(day).padStart(2, "0");
+        const mon = months[dt.getMonth()];
+        const yyyy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        return [
+          `${dd}-${mon}`, `${day}-${mon}`,
+          `${dd} ${mon}`, `${day} ${mon}`,
+          `${dd}/${mm}`, `${day}/${dt.getMonth() + 1}`,
+          `${yyyy}-${mm}-${dd}`
+        ];
+      }).flat();
+    }
+
+    function looksLikeDateHeader(text) {
+      const s = String(text || "").trim().toLowerCase();
+      if (!s) return false;
+      return /\b\d{1,2}[-\s\/](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2})\b/.test(s) ||
+             /\b\d{4}-\d{2}-\d{2}\b/.test(s);
     }
 
     async function loadApp() {
@@ -91,7 +187,7 @@
         listDiv.innerHTML = "";
 
         if (!Array.isArray(sheets) || sheets.length === 0) {
-          listDiv.innerHTML = "<div class='msg'>কোনো শিট পাওয়া যায়নি</div>";
+          listDiv.innerHTML = "<div class='msg'>কোনো শিট পাওয়া যায়নি</div>";
           return;
         }
 
@@ -103,7 +199,7 @@
           listDiv.appendChild(item);
         });
       } catch (e) {
-        document.getElementById("sheetListView").innerHTML = "<div class='msg' style='color:red;'>শিট লোড হয়নি: " + esc(e.message) + "</div>";
+        document.getElementById("sheetListView").innerHTML = "<div class='msg' style='color:red;'>শিট লোড হয়নি: " + esc(e.message) + "</div>";
       }
     }
 
@@ -154,7 +250,7 @@
         currentMatrix = cleaned;
         renderRows();
       } catch (e) {
-        document.getElementById("gridArea").innerHTML = "<div class='msg' style='color:red;'>ডেটা লোড হয়নি: " + esc(e.message) + "</div>";
+        document.getElementById("gridArea").innerHTML = "<div class='msg' style='color:red;'>ডেটা লোড হয়নি: " + esc(e.message) + "</div>";
       }
     }
 
@@ -176,19 +272,45 @@
         return;
       }
 
-      const endRow = Math.min(matrix.length, visibleLimit + 1);
-      let tbl = "<table id='sheetTable'><thead><tr>";
+      const sheetLower = currentSheet.toLowerCase();
+      const isVisitingPlan = sheetLower.includes("visiting") || sheetLower.includes("plan");
+      const isPosCheck = sheetLower.includes("pos");
+
       const head = matrix[0] || [];
-      for (let c = 0; c < cols; c++) {
+      let colIndexes = [];
+
+      if (isPosCheck) {
+        const allowedPatterns = getAllowedPosDates();
+        for (let c = 0; c < cols; c++) {
+          const hVal = String((head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "")).trim().toLowerCase();
+          if (!looksLikeDateHeader(hVal)) {
+            colIndexes.push(c);
+          } else {
+            const matched = allowedPatterns.some(pat => hVal.includes(pat));
+            if (matched) colIndexes.push(c);
+          }
+        }
+        if (colIndexes.length === 0) {
+          for (let c = 0; c < cols; c++) colIndexes.push(c);
+        }
+      } else {
+        for (let c = 0; c < cols; c++) colIndexes.push(c);
+      }
+
+      const endRow = Math.min(matrix.length, visibleLimit + 1);
+      const tableClass = isVisitingPlan ? "visiting-plan-table" : "";
+      let tbl = "<table id='sheetTable' class='" + tableClass + "'><thead><tr>";
+
+      colIndexes.forEach(c => {
         const hVal = (head[c] && typeof head[c] === "object") ? head[c].v : (head[c] || "");
         tbl += "<th>" + esc(hVal) + "</th>";
-      }
+      });
       tbl += "</tr></thead><tbody>";
 
       for (let rIdx = 1; rIdx < endRow; rIdx++) {
         const row = matrix[rIdx] || [];
         tbl += "<tr>";
-        for (let cIdx = 0; cIdx < cols; cIdx++) {
+        colIndexes.forEach(cIdx => {
           const cell = row[cIdx];
           const val = (cell && typeof cell === "object") ? cell.v : (cell || "");
           const locked = (cell && typeof cell === "object") ? Boolean(cell.locked) : false;
@@ -200,7 +322,7 @@
           } else {
             tbl += "<td class='edit-cell' data-r='" + rowNum + "' data-c='" + colNum + "' data-old='" + esc(val) + "' onclick='startEdit(this)' onblur='saveCell(this)' onkeydown='if(event.key===\"Enter\"){event.preventDefault();this.blur();}'>" + esc(val) + "</td>";
           }
-        }
+        });
         tbl += "</tr>";
       }
 
@@ -239,14 +361,8 @@
           tr.classList.remove("hide", "match");
           return;
         }
-        const tds = tr.querySelectorAll("td");
-        const outletText = (
-          (tds[1] ? tds[1].textContent : "") + " " +
-          (tds[0] ? tds[0].textContent : "") + " " +
-          (tds[2] ? tds[2].textContent : "")
-        ).toLowerCase();
-
-        if (outletText.includes(q)) {
+        const rowText = tr.textContent.toLowerCase();
+        if (rowText.includes(q)) {
           tr.classList.remove("hide");
           tr.classList.add("match");
         } else {
@@ -282,11 +398,11 @@
         });
         td.setAttribute("data-old", newVal);
         delete tabCache[currentSheet];
-        st.textContent = "সেভ হয়েছে";
+        st.textContent = "সেভ হয়েছে";
         setTimeout(() => { st.style.display = "none"; }, 1200);
       } catch (e) {
         td.textContent = oldVal;
-        st.textContent = "সেভ হয়নি";
+        st.textContent = "সেভ হয়নি";
         setTimeout(() => { st.style.display = "none"; }, 2000);
       }
     }
